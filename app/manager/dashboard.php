@@ -323,7 +323,7 @@ $recentBorrows = $recentStmt->fetchAll();
 </head>
 <body>
 
-    <?php include 'includes/navbar.php' ?>
+    <?php include __DIR__ . '/../../includes/navbar.php' ?>
 
 <div class="dashboard">
     <div class="stats-grid">

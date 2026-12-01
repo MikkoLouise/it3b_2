@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__. '/config/config.php';
+require_once __DIR__ . '/../config/config.php';
 
 ?>
 <!DOCTYPE html>
@@ -24,7 +24,7 @@ require_once __DIR__. '/config/config.php';
         <input type="password" name="password" required>
         <br>
         <br>
-        <button type="button" onclick="window.location.href='index.php'">Back</button>
+    <button type="button" onclick="window.location.href='../index.php'">Back</button>
         <button type="submit">Register</button>
     </form>
 </body>

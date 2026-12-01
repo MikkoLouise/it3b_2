@@ -378,16 +378,13 @@ if ($section === 'borrow' && $action === 'return') {
 </head>
 <body>
 
-    <h1>Welcome Manager</h1>
-    <hr>
     <h1>Simple Library System</h1>
-
     <a href="../../auth/signout.php">Sign Out</a>
 
     <hr>
 
-
     <nav>
+        <a href="dashboard.php?section=dashboard">Dashboard</a>
         <a href="index.php?section=students">Students</a>
         <a href="index.php?section=books">Books</a>
         <a href="index.php?section=borrow">Borrow</a>

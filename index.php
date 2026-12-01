@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         <br>
         <button type="submit">Sign In</button>
         
-        <button type="button" onclick="window.location.href='register.php'">Register</button>
+        <button type="button" onclick="window.location.href='auth/register.php'">Register</button>
     </form>
     <?php if ($error !== ''): ?>
     <p>
