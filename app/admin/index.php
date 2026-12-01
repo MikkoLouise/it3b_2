@@ -87,6 +87,7 @@ if ($section === 'activity-logs') {
     <?php if ($section === 'activity-logs'): ?>
 
         <h4>Activity Logs</h4>
+        
 
         <table id="activityTable" class="table table-bordered table-sm">
 

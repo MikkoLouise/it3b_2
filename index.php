@@ -79,7 +79,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
             name="password"
             required>
         <br>
+        <br>
         <button type="submit">Sign In</button>
+        
+        <button type="button" onclick="window.location.href='register.php'">Register</button>
     </form>
     <?php if ($error !== ''): ?>
     <p>
