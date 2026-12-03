@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS customers (
 
 CREATE TABLE IF NOT EXISTS computers (
     computer_id INT PRIMARY KEY AUTO_INCREMENT,
-    computer_status ENUM('available', 'unavailable') DEFAULT 'available',
+    computer_name VARCHAR(50) NOT NULL UNIQUE,
+    computer_added_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    computer_status ENUM('available', 'unavailable') DEFAULT 'available'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS transactions (
@@ -22,6 +24,9 @@ CREATE TABLE IF NOT EXISTS transactions (
         DEFAULT CURRENT_TIMESTAMP,
 
     transaction_end TIMESTAMP NULL
+        DEFAULT NULL,
+
+    transaction_duration TIMESTAMP NULL
         DEFAULT NULL,
 
     transaction_status ENUM('active', 'completed') DEFAULT 'active',

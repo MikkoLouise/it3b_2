@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS students (
 CREATE TABLE IF NOT EXISTS books (
     book_id INT PRIMARY KEY AUTO_INCREMENT,
     book_title VARCHAR(100) NOT NULL,
-    book_author VARCHAR(100) NOT NULL,
+    book_author VARCHAR(100) NOT NU LL,
     book_category VARCHAR(50) NOT NULL,
     book_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
