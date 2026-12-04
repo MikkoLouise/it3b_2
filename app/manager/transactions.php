@@ -49,6 +49,68 @@ if (isset($_POST['start_transaction'])) {
     }
 }
 
+
+// END TRANSACTION
+if (isset($_POST['end_transaction'])) {
+
+    $transactionId = (int) $_POST['transaction_id'];
+
+    try {
+
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "SELECT computer_id FROM transactions
+            WHERE transaction_id = ?
+            AND transaction_status = 'active'
+            FOR UPDATE"
+        );
+
+        $stmt->execute([$transactionId]);
+
+        $transaction = $stmt->fetch();
+
+        if (!$transaction) {
+            throw new Exception("Transaction not found.");
+        }
+
+        $stmt = $pdo->prepare(
+            "UPDATE transactions
+            SET transaction_end = CURRENT_TIMESTAMP,
+                transaction_duration = TIMESTAMPDIFF(
+                    MINUTE,
+                    transaction_start,
+                    CURRENT_TIMESTAMP
+                ),
+                transaction_status = 'completed'
+            WHERE transaction_id = ?"
+        );
+
+        $stmt->execute([$transactionId]);
+
+        $stmt = $pdo->prepare(
+            "UPDATE computers
+            SET computer_status = 'available'
+            WHERE computer_id = ?"
+        );
+
+        $stmt->execute([$transaction['computer_id']]);
+
+        $pdo->commit();
+
+        header("Location: transactions.php");
+        exit;
+
+    } catch (Exception $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        $message = "Unable to end transaction.";
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
