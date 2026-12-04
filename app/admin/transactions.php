@@ -35,7 +35,7 @@ $transactions = $pdo->query(
 </head>
 <body>
 
-    <?php include '../includes/navbar.php'; ?>
+    <?php include '../../includes/navbar.php'; ?>
 
     <h1>All Transactions</h1>
 
