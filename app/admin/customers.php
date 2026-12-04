@@ -89,3 +89,127 @@ $customers = $pdo->query(
 )->fetchAll();
 
 ?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Customers</title>
+</head>
+<body>
+
+    <?php include '../../includes/navbar.php'; ?>
+
+    <h1>Manage Customers</h1>
+
+    <p><?= htmlspecialchars($message) ?></p>
+
+    <h2>Add Customer</h2>
+
+    <form method="POST">
+
+        <input type="text"
+               name="customer_name"
+               placeholder="Customer Name"
+               maxlength="50"
+               required>
+
+        <input type="number"
+               name="customer_age"
+               placeholder="Age"
+               min="1"
+               required>
+
+        <input type="text"
+               name="customer_contactnum"
+               placeholder="Contact Number"
+               maxlength="20"
+               required>
+
+        <button type="submit" name="add_customer">
+            Add Customer
+        </button>
+
+    </form>
+
+    <h2>Customer List</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Contact Number</th>
+            <th>Date Created</th>
+            <th>Actions</th>
+        </tr>
+
+        <?php foreach ($customers as $customer): ?>
+
+        <tr>
+
+            <td><?= $customer['customer_id'] ?></td>
+
+            <td colspan="3">
+
+                <form method="POST">
+
+                    <input type="hidden"
+                        name="customer_id"
+                        value="<?= $customer['customer_id'] ?>">
+
+                    <input type="text"
+                        name="customer_name"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($customer['customer_name']) ?>"
+                        required>
+
+                    <input type="number"
+                        name="customer_age"
+                        min="1"
+                        value="<?= (int) $customer['customer_age'] ?>"
+                        required>
+
+                    <input type="text"
+                        name="customer_contactnum"
+                        maxlength="20"
+                        value="<?= htmlspecialchars($customer['customer_contactnum']) ?>"
+                        required>
+
+                    <button type="submit" name="update_customer">
+                        Update
+                    </button>
+
+                </form>
+
+            </td>
+
+            <td><?= $customer['customer_created_at'] ?></td>
+
+            <td>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                        name="customer_id"
+                        value="<?= $customer['customer_id'] ?>">
+
+                    <button type="submit"
+                            name="delete_customer"
+                            onclick="return confirm('Delete this customer?')">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        <?php endforeach; ?>
+
+    </table>
+
+</body>
+</html>
