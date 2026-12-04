@@ -16,22 +16,14 @@ if (isset($_POST['add_customer'])) {
     if ($name !== '' && $age !== false && $age > 0
         && $contact !== '') {
 
-        try {
-
-            $stmt = $pdo->prepare(
-                "INSERT INTO customers
-                (customer_name, customer_age, customer_contactnum)
-                VALUES (?, ?, ?)"
-            );
-
-            $stmt->execute([$name, $age, $contact]);
-
-            header("Location: customers.php");
-            exit;
-
-        } catch (PDOException $e) {
-            $message = "Unable to add customer. Check for duplicates.";
-        }
+        $stmt = $pdo->prepare(
+    "INSERT INTO customers
+    (customer_name, customer_age, customer_contactnum)
+    VALUES (?, ?, ?)"
+);
+$stmt->execute([$name, $age, $contact]);
+header("Location: customers.php");
+exit;
 
     } else {
         $message = "Please enter valid customer details.";
