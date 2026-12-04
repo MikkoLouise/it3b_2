@@ -25,3 +25,55 @@ $transactions = $pdo->query(
 )->fetchAll();
 
 ?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Transactions</title>
+</head>
+<body>
+
+    <?php include '../includes/navbar.php'; ?>
+
+    <h1>All Transactions</h1>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Transaction ID</th>
+            <th>Customer</th>
+            <th>Computer</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration</th>
+            <th>Status</th>
+        </tr>
+
+        <?php foreach ($transactions as $transaction): ?>
+
+        <tr>
+
+            <td><?= $transaction['transaction_id'] ?></td>
+
+            <td><?= htmlspecialchars($transaction['customer_name']) ?></td>
+
+            <td><?= htmlspecialchars($transaction['computer_name']) ?></td>
+
+            <td><?= $transaction['transaction_start'] ?></td>
+
+            <td><?= $transaction['transaction_end'] ?? 'Ongoing' ?></td>
+
+            <td><?= $transaction['duration_minutes'] ?> minutes</td>
+
+            <td><?= ucfirst($transaction['transaction_status']) ?></td>
+
+        </tr>
+
+        <?php endforeach; ?>
+
+    </table>
+
+</body>
+</html>
