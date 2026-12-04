@@ -125,3 +125,118 @@ $computers = $pdo->query(
 )->fetchAll();
 
 ?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Computers</title>
+</head>
+<body>
+
+    <?php include '../../includes/navbar.php'; ?>
+
+    <h1>Manage Computers</h1>
+
+    <p><?= htmlspecialchars($message) ?></p>
+
+    <h2>Add Computer</h2>
+
+    <form method="POST">
+
+        <input type="text"
+            name="computer_name"
+            placeholder="Computer Name"
+            maxlength="50"
+            required>
+
+        <button type="submit" name="add_computer">
+            Add Computer
+        </button>
+
+    </form>
+
+    <h2>Computer List</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>ID</th>
+            <th>Computer Name</th>
+            <th>Status</th>
+            <th>Date Added</th>
+            <th>Actions</th>
+        </tr>
+
+        <?php foreach ($computers as $computer): ?>
+
+        <tr>
+
+            <td><?= $computer['computer_id'] ?></td>
+
+            <td colspan="2">
+
+                <form method="POST">
+
+                    <input type="hidden"
+                        name="computer_id"
+                        value="<?= $computer['computer_id'] ?>">
+
+                    <input type="text"
+                        name="computer_name"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($computer['computer_name']) ?>"
+                        required>
+
+                    <select name="computer_status">
+
+                        <option value="available"
+                            <?= $computer['computer_status'] === 'available'
+                                ? 'selected' : '' ?>>
+                            Available
+                        </option>
+
+                        <option value="unavailable"
+                            <?= $computer['computer_status'] === 'unavailable'
+                                ? 'selected' : '' ?>>
+                            Unavailable
+                        </option>
+
+                    </select>
+
+                    <button type="submit" name="update_computer">
+                        Update
+                    </button>
+
+                </form>
+
+            </td>
+
+            <td><?= $computer['computer_added_at'] ?></td>
+
+            <td>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                        name="computer_id"
+                        value="<?= $computer['computer_id'] ?>">
+
+                    <button type="submit"
+                            name="delete_computer"
+                            onclick="return confirm('Delete this computer?')">
+                        Delete
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        <?php endforeach; ?>
+
+    </table>
+
+</body>
+</html>
