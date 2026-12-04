@@ -64,7 +64,7 @@ $completedTransactions = $pdo->query(
 </head>
 <body>
 
-    <?php include 'navbar.php'; ?>
+    <?php include __DIR__ . '/../../includes/navbar.php'; ?>
 
     <h1>Manager Dashboard</h1>
 

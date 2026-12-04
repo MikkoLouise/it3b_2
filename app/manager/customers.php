@@ -1,6 +1,6 @@
 <?php
 
-require '../config/database.php';
+require_once '../../config/config.php';
 
 $message = '';
 
@@ -53,7 +53,7 @@ $customers = $pdo->query(
 </head>
 <body>
 
-    <?php include 'navbar.php'; ?>
+    <?php include '../../includes/navbar.php'; ?>
 
     <h1>Manage Customers</h1>
 
