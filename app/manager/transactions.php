@@ -1,6 +1,54 @@
 <?php
 require_once '../../config/config.php';
 
+$message = '';
+
+// START TRANSACTION
+if (isset($_POST['start_transaction'])) {
+
+    $customerId = (int) $_POST['customer_id'];
+    $computerId = (int) $_POST['computer_id'];
+
+    try {
+
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "UPDATE computers
+            SET computer_status = 'unavailable'
+            WHERE computer_id = ?
+            AND computer_status = 'available'"
+        );
+
+        $stmt->execute([$computerId]);
+
+        if ($stmt->rowCount() !== 1) {
+            throw new Exception("Computer is unavailable.");
+        }
+
+        $stmt = $pdo->prepare(
+            "INSERT INTO transactions
+            (customer_id, computer_id)
+            VALUES (?, ?)"
+        );
+
+        $stmt->execute([$customerId, $computerId]);
+
+        $pdo->commit();
+
+        header("Location: transactions.php");
+        exit;
+
+    } catch (Exception $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        $message = "Unable to start transaction.";
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
