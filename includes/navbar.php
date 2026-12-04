@@ -1,11 +1,10 @@
-
-
 <nav>
     <a href="dashboard.php">Dashboard</a> |
     <a href="customers.php">Customers</a> |
     <a href="computers.php">Computers</a> |
-    <a href="transactions.php">Transactions</a> |
-    <a href="history.php">History</a>
+    <a href="transactions.php">Transactions</a>
+    <?php if (strpos($_SERVER['SCRIPT_NAME'], '/admin/') === false): ?>
+        | <a href="history.php">History</a>
+    <?php endif; ?>
 </nav>
-
 <hr>
