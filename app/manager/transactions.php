@@ -111,6 +111,40 @@ if (isset($_POST['end_transaction'])) {
     }
 }
 
+// GET CUSTOMERS
+$customers = $pdo->query(
+    "SELECT * FROM customers"
+)->fetchAll();
+
+
+// GET AVAILABLE COMPUTERS
+$computers = $pdo->query(
+    "SELECT * FROM computers
+    WHERE computer_status = 'available'"
+)->fetchAll();
+
+
+// GET ACTIVE TRANSACTIONS
+$transactions = $pdo->query(
+    "SELECT
+        t.transaction_id,
+        c.customer_name,
+        pc.computer_name,
+        t.transaction_start,
+        TIMESTAMPDIFF(
+            MINUTE,
+            t.transaction_start,
+            CURRENT_TIMESTAMP
+        ) AS elapsed_minutes
+    FROM transactions t
+    JOIN customers c
+        ON t.customer_id = c.customer_id
+    JOIN computers pc
+        ON t.computer_id = pc.computer_id
+    WHERE t.transaction_status = 'active'
+    ORDER BY t.transaction_start DESC"
+)->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
