@@ -42,3 +42,32 @@ $completedTransactions = $pdo->query(
 )->fetchColumn();
 
 ?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    
+    <?php include '../../includes/navbar.php'; ?>
+
+    <h1>Admin Dashboard</h1>
+
+    <p>Total Customers: <?= $totalCustomers ?></p>
+
+    <p>Total Computers: <?= $totalComputers ?></p>
+
+    <p>Available Computers: <?= $availableComputers ?></p>
+
+    <p>Unavailable Computers: <?= $unavailableComputers ?></p>
+
+    <p>Total Transactions: <?= $totalTransactions ?></p>
+
+    <p>Active Transactions: <?= $activeTransactions ?></p>
+
+    <p>Completed Transactions: <?= $completedTransactions ?></p>
+
+</body>
+</html>
