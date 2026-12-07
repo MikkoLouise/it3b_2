@@ -91,3 +91,72 @@ ADD COLUMN payment_date TIMESTAMP NULL DEFAULT NULL;
         ON t.computer_id = pc.computer_id
     WHERE t.transaction_status = 'completed'
     ORDER BY t.transaction_end DESC;
+
+-- Transactions --
+
+    -- Update computer status
+    UPDATE computers
+    SET computer_status = 'unavailable'
+     WHERE computer_id = ?
+     AND computer_status = 'available';
+
+    -- Add a transaction
+    INSERT INTO transactions
+    (customer_id, computer_id)
+     VALUES (?, ?);
+
+    -- Active transactions
+    SELECT computer_id,
+        CURRENT_TIMESTAMP AS end_time,
+        CEIL(
+            TIMESTAMPDIFF(
+                SECOND,
+                transaction_start,
+                CURRENT_TIMESTAMP
+            ) / 60
+        ) AS elapsed_minutes
+    FROM transactions
+    WHERE transaction_id = ?
+    AND transaction_status = 'active'
+    FOR UPDATE;
+
+    -- Update a transaction
+    UPDATE transactions
+    SET transaction_end = ?,
+        transaction_duration = ?,
+        transaction_amount = ?,
+        payment_status = 'unpaid',
+        transaction_status = 'completed'
+    WHERE transaction_id = ?
+
+    -- Update computer status
+    UPDATE computers
+        SET computer_status = 'available'
+        WHERE computer_id = ?;
+
+    -- Display transactions dashboard
+    -- Customers
+    SELECT * FROM customers;
+    -- Computers
+    SELECT * FROM computers
+    WHERE computer_status = 'available';
+    -- Active transactions
+    SELECT
+        t.transaction_id,
+        c.customer_name,
+        pc.computer_name,
+        t.transaction_start,
+        CEIL(
+            TIMESTAMPDIFF(
+                SECOND,
+                t.transaction_start,
+                CURRENT_TIMESTAMP
+            ) / 60
+        ) AS elapsed_minutes
+    FROM transactions t
+    JOIN customers c
+        ON t.customer_id = c.customer_id
+    JOIN computers pc
+        ON t.computer_id = pc.computer_id
+    WHERE t.transaction_status = 'active'
+    ORDER BY t.transaction_start DESC;
