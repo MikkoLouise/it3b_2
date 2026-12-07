@@ -1,351 +1,181 @@
 <?php
-require_once '../../config/config.php';
+
+require_once __DIR__ . '/../../config/config.php';
 
 
-requireRole('admin');
+// MARK TRANSACTION AS PAID
+if (isset($_POST['mark_paid'])) {
 
+    $transactionId = (int) $_POST['transaction_id'];
 
-logActivity($pdo,$_SESSION['user_id'],
-        $_SESSION['user_email'],
-        'view_activity_logs',
-        'success'
-);
+    $stmt = $pdo->prepare(
+        "UPDATE transactions
+        SET payment_status = 'paid',
+            payment_date = CURRENT_TIMESTAMP
+        WHERE transaction_id = ?
+        AND transaction_status = 'completed'
+        AND payment_status = 'unpaid'
+        AND transaction_amount IS NOT NULL"
+    );
 
-// Determine current section
-$section = $_GET['section'] ?? 'activity-logs';
+    $stmt->execute([$transactionId]);
 
-// Determine CRUD Operation
-$action = $_GET['action'] ?? '';
-
-// Fetch data based on current section
-if ($section === 'activity-logs') {
-
-    // Activity Logs Query
-    $stmt = $pdo->query("
-        SELECT *
-        FROM activity_logs
-        ORDER BY activity_log_created_at DESC
-    ");
-
-    $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-} elseif ($section === 'user-sessions') {
-
-    // User Sessions Query
-    $stmt = $pdo->query("
-        SELECT
-            us.session_id,
-            us.user_id,
-            u.user_username,
-            u.user_email,
-            u.user_role,
-            us.session_start,
-            us.session_end,
-            us.session_duration
-        FROM user_sessions us
-        INNER JOIN users u
-            ON us.user_id = u.user_id
-        ORDER BY us.session_start DESC
-    ");
-
-    $sessions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    header("Location: index.php");
+    exit;
 }
 
-if ($action === 'export') {
 
-    if ($section === 'activity-logs') {
+$totalCustomers = $pdo->query(
+    "SELECT COUNT(*) FROM customers"
+)->fetchColumn();
 
-        $stmt = $pdo->query("
-            SELECT
-                activity_log_id,
-                user_id,
-                user_email,
-                activity_log_action,
-                activity_log_status,
-                activity_log_ip_address,
-                activity_log_user_agent,
-                activity_log_created_at
-            FROM activity_logs
-            ORDER BY activity_log_created_at DESC
-        ");
+$totalComputers = $pdo->query(
+    "SELECT COUNT(*) FROM computers"
+)->fetchColumn();
 
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$availableComputers = $pdo->query(
+    "SELECT COUNT(*) FROM computers
+    WHERE computer_status = 'available'"
+)->fetchColumn();
 
-        logActivity(
-            $pdo,
-            $_SESSION['user_id'],
-            $_SESSION['user_email'],
-            'export_activity_logs',
-            'success'
-        );
+$unavailableComputers = $pdo->query(
+    "SELECT COUNT(*) FROM computers
+    WHERE computer_status = 'unavailable'"
+)->fetchColumn();
 
-        exportCsv(
-            'activity_logs',
-            [
-                'Record ID', 'User ID', 'User Email', 'Action',
-                'Status', 'IP Address', 'User Agent', 'Date & Time',
-            ],
-            $rows
-        );
-    }
+$activeTransactions = $pdo->query(
+    "SELECT COUNT(*) FROM transactions
+    WHERE transaction_status = 'active'"
+)->fetchColumn();
 
-    if ($section === 'user-sessions') {
+$completedTransactions = $pdo->query(
+    "SELECT COUNT(*) FROM transactions
+    WHERE transaction_status = 'completed'"
+)->fetchColumn();
 
-        $stmt = $pdo->query("
-            SELECT
-                us.session_id,
-                us.user_id,
-                u.user_username,
-                u.user_email,
-                u.user_role,
-                us.session_start,
-                us.session_end,
-                us.session_duration
-            FROM user_sessions us
-            INNER JOIN users u ON us.user_id = u.user_id
-            ORDER BY us.session_start DESC
-        ");
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        logActivity(
-            $pdo,
-            $_SESSION['user_id'],
-            $_SESSION['user_email'],
-            'export_user_sessions',
-            'success'
-        );
+// TOTAL REVENUE
+$totalRevenue = $pdo->query(
+    "SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed'"
+)->fetchColumn();
 
-        foreach ($rows as &$r) {
-            $r['session_end'] = $r['session_end'] ?: 'Active';
-            if ($r['session_duration'] !== null) {
-                $s       = (int) $r['session_duration'];
-                $hours   = floor($s / 3600);
-                $minutes = floor(($s % 3600) / 60);
-                $seconds = $s % 60;
-                $r['session_duration'] = sprintf(
-                    '%02d hr %02d min %02d sec',
-                    $hours, $minutes, $seconds
-                );
-            } else {
-                $r['session_duration'] = 'Active';
-            }
-        }
 
-        unset($r);
+// TODAY'S REVENUE
+$todayRevenue = $pdo->query(
+    "SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed'
+    AND DATE(payment_date) = CURDATE()"
+)->fetchColumn();
 
-        exportCsv(
-            'user_sessions',
-            [
-                'Session ID', 'User ID', 'Username', 'Email',
-                'Role', 'Session Start', 'Session End', 'Duration',
-            ],
-            $rows
-        );
-    }
-}
+
+// TOTAL UNPAID AMOUNT
+$unpaidAmount = $pdo->query(
+    "SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'unpaid'
+    AND transaction_status = 'completed'"
+)->fetchColumn();
+
+
+// TOTAL PAID TRANSACTIONS
+$paidTransactions = $pdo->query(
+    "SELECT COUNT(*) FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed'"
+)->fetchColumn();
+
+
+// TOTAL UNPAID TRANSACTIONS
+$unpaidTransactions = $pdo->query(
+    "SELECT COUNT(*) FROM transactions
+    WHERE payment_status = 'unpaid'
+    AND transaction_status = 'completed'
+    AND transaction_amount IS NOT NULL"
+)->fetchColumn();
+
+
+// GET CUSTOMER PAYMENTS
+$payments = $pdo->query(
+    "SELECT
+        t.transaction_id,
+        c.customer_name,
+        pc.computer_name,
+        t.transaction_duration,
+        t.transaction_amount,
+        t.payment_status,
+        t.payment_date
+    FROM transactions t
+    JOIN customers c
+        ON t.customer_id = c.customer_id
+    JOIN computers pc
+        ON t.computer_id = pc.computer_id
+    WHERE t.transaction_status = 'completed'
+    AND t.transaction_amount IS NOT NULL
+    ORDER BY t.transaction_id DESC"
+)->fetchAll();
 
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-    <link href="https://cdn.datatables.net/2.3.4/css/dataTables.bootstrap5.min.css"
-        rel="stylesheet">
+    <title>Manager Dashboard</title>
 </head>
-
 <body>
 
-    <div class="container-fluid">
+    <?php include '../../includes/navbar.php'; ?>
 
-    <h1>Welcome Admin</h1>
+    <h1>Manager Dashboard</h1>
 
-    <a href="../../auth/signout.php">Sign Out</a>
+    <p>Total Customers: <?= $totalCustomers ?></p>
+
+    <p>Total Computers: <?= $totalComputers ?></p>
+
+    <p>Available Computers: <?= $availableComputers ?></p>
+
+    <p>Unavailable Computers: <?= $unavailableComputers ?></p>
+
+    <p>Active Transactions: <?= $activeTransactions ?></p>
+
+    <p>Completed Transactions: <?= $completedTransactions ?></p>
 
     <hr>
 
-    <nav>
-        <a href="index.php?section=activity-logs">Activity Logs |</a>
-        <a href="index.php?section=user-sessions">User Sessions |</a>
-    </nav>
-
-    <?php if ($section === 'activity-logs'): ?>
-
-        <h4>Activity Logs</h4>
-
-        <table id="activityTable" class="table table-bordered table-sm">
-
-            <thead>
-                <tr>
-                    <th>Record ID</th>
-                    <th>User ID</th>
-                    <th>User Email</th>
-                    <th>Action</th>
-                    <th>Status</th>
-                    <th>IP Address</th>
-                    <th>User Agent</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <?php foreach ($activities as $activity): ?>
-
-                    <tr>
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_id']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['user_id']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['user_email']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_action']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_status']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_ip_address']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_user_agent']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($activity['activity_log_created_at']) ?>
-                        </td>
-                    </tr>
-
-                <?php endforeach; ?>
-
-            </tbody>
-
-        </table>
-
-    <?php endif; ?>
 
 
-    <?php if ($section === 'user-sessions'): ?>
+    <h2>Payment Summary</h2>
 
-        <h4>User Sessions
-            <a href="index.php?section=user-sessions&amp;action=export">Export CSV</a>
-        </h4>
+    <p>
+        Total Revenue:
+        PHP <?= number_format($totalRevenue, 2) ?>
+    </p>
 
-        <table id="sessionTable" class="table table-bordered table-sm">
+    <p>
+        Today's Revenue:
+        PHP <?= number_format($todayRevenue, 2) ?>
+    </p>
 
-            <thead>
-                <tr>
-                    <th>Session ID</th>
-                    <th>User ID</th>
-                    <th>Username</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Session Start</th>
-                    <th>Session End</th>
-                    <th>Duration</th>
-                </tr>
-            </thead>
+    <p>
+        Total Unpaid Amount:
+        PHP <?= number_format($unpaidAmount, 2) ?>
+    </p>
 
-            <tbody>
+    <p>Paid Transactions: <?= $paidTransactions ?></p>
 
-                <?php foreach ($sessions as $session): ?>
+    <p>Unpaid Transactions: <?= $unpaidTransactions ?></p>
 
-                    <tr>
+    <hr>
 
-                        <td>
-                            <?= htmlspecialchars($session['session_id']) ?>
-                        </td>
+            </td>
+        </tr>
 
-                        <td>
-                            <?= htmlspecialchars($session['user_id']) ?>
-                        </td>
+    </table>
 
-                        <td>
-                            <?= htmlspecialchars($session['user_username']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($session['user_email']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($session['user_role']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($session['session_start']) ?>
-                        </td>
-
-                        <td>
-                            <?= $session['session_end']
-                                ? htmlspecialchars($session['session_end'])
-                                : 'Active'
-                            ?>
-                        </td>
-
-                        <td>
-
-                            <?php
-
-                                if ($session['session_duration'] !== null) {
-
-                                    $seconds = (int) $session['session_duration'];
-
-                                    $hours = floor($seconds / 3600);
-                                    $minutes = floor(($seconds % 3600) / 60);
-                                    $seconds = $seconds % 60;
-
-                                    echo sprintf(
-                                        '%02d hr %02d min %02d sec',
-                                        $hours,
-                                        $minutes,
-                                        $seconds
-                                    );
-
-                                } else {
-
-                                    echo 'Ongoing';
-
-                                }
-
-                            ?>
-
-                        </td>
-
-                    </tr>
-
-                <?php endforeach; ?>
-
-            </tbody>
-
-        </table>
-
-    <?php endif; ?>
-
-    </div>
-
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.bootstrap5.min.js"></script>
-
-    <script>
-        $('#activityTable, #sessionTable').DataTable({
-            pageLength: 25
-        });
-    </script>
 </body>
 </html>

@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
                 'login',
                 'success'
             );
-            echo('Location: ' . BASE_URL . '/app/' . $_SESSION['user_role'] . '/index.php');
+            
             header('Location: ' . BASE_URL . '/app/' . $_SESSION['user_role'] . '/index.php');
             exit;
 
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
         <br>
         <button type="submit">Sign In</button>
         
-        <button type="button" onclick="window.location.href='auth/register.php'">Register</button>
+        
     </form>
     <?php if ($error !== ''): ?>
     <p>

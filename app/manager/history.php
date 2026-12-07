@@ -10,7 +10,10 @@ $transactions = $pdo->query(
         t.transaction_start,
         t.transaction_end,
         t.transaction_duration,
-        t.transaction_status
+        t.transaction_status,
+        t.transaction_amount,
+        t.payment_status,
+        t.payment_date
     FROM transactions t
     JOIN customers c
         ON t.customer_id = c.customer_id
@@ -44,6 +47,9 @@ $transactions = $pdo->query(
             <th>End Time</th>
             <th>Duration</th>
             <th>Status</th>
+            <th>Amount</th>
+            <th>Payment Status</th>
+            <th>Payment Date</th>
         </tr>
 
         <?php foreach ($transactions as $transaction): ?>
@@ -63,6 +69,22 @@ $transactions = $pdo->query(
             <td><?= $transaction['transaction_duration'] ?> minutes</td>
 
             <td><?= ucfirst($transaction['transaction_status']) ?></td>
+
+            <td>
+                <?= $transaction['transaction_amount'] !== null
+                    ? 'PHP ' . number_format($transaction['transaction_amount'], 2)
+                    : 'Not Recorded' ?>
+            </td>
+
+            <td>
+                <?= $transaction['transaction_amount'] !== null
+                    ? ucfirst($transaction['payment_status'])
+                    : 'Not Recorded' ?>
+            </td>
+
+            <td>
+                <?= $transaction['payment_date'] ?? 'N/A' ?>
+            </td>
 
         </tr>
 

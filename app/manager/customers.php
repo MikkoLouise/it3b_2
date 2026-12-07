@@ -13,8 +13,8 @@ if (isset($_POST['add_customer'])) {
     );
     $contact = trim($_POST['customer_contactnum']);
 
-    if ($name !== '' && $age !== false && $age > 0
-        && $contact !== '') {
+    if ($name !== ' ' && $age !== false && $age > 0
+        && $contact !== ' ' && strlen($contact) == 11) {
 
         $stmt = $pdo->prepare(
     "INSERT INTO customers
@@ -67,7 +67,7 @@ $customers = $pdo->query(
         <input type="text"
                name="customer_contactnum"
                placeholder="Contact Number"
-               maxlength="20"
+               maxlength="11"
                required>
 
         <button type="submit" name="add_customer">

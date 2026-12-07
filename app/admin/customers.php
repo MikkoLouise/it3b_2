@@ -123,7 +123,7 @@ $customers = $pdo->query(
         <input type="text"
                name="customer_contactnum"
                placeholder="Contact Number"
-               maxlength="20"
+               maxlength="11"
                required>
 
         <button type="submit" name="add_customer">
@@ -173,7 +173,7 @@ $customers = $pdo->query(
 
                     <input type="text"
                         name="customer_contactnum"
-                        maxlength="20"
+                        maxlength="11"
                         value="<?= htmlspecialchars($customer['customer_contactnum']) ?>"
                         required>
 

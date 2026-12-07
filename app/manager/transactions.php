@@ -1,5 +1,6 @@
 <?php
 require_once '../../config/config.php';
+require_once '../../includes/pricing.php';
 
 $message = '';
 
@@ -60,7 +61,16 @@ if (isset($_POST['end_transaction'])) {
         $pdo->beginTransaction();
 
         $stmt = $pdo->prepare(
-            "SELECT computer_id FROM transactions
+            "SELECT computer_id,
+                CURRENT_TIMESTAMP AS end_time,
+                CEIL(
+                    TIMESTAMPDIFF(
+                        SECOND,
+                        transaction_start,
+                        CURRENT_TIMESTAMP
+                    ) / 60
+                ) AS elapsed_minutes
+            FROM transactions
             WHERE transaction_id = ?
             AND transaction_status = 'active'
             FOR UPDATE"
@@ -74,19 +84,27 @@ if (isset($_POST['end_transaction'])) {
             throw new Exception("Transaction not found.");
         }
 
+        // CALCULATE DURATION AND AMOUNT
+        $duration = $transaction['elapsed_minutes'];
+
+        $totalAmount = calculatePrice($duration);
+
         $stmt = $pdo->prepare(
             "UPDATE transactions
-            SET transaction_end = CURRENT_TIMESTAMP,
-                transaction_duration = TIMESTAMPDIFF(
-                    MINUTE,
-                    transaction_start,
-                    CURRENT_TIMESTAMP
-                ),
+            SET transaction_end = ?,
+                transaction_duration = ?,
+                transaction_amount = ?,
+                payment_status = 'unpaid',
                 transaction_status = 'completed'
             WHERE transaction_id = ?"
         );
 
-        $stmt->execute([$transactionId]);
+        $stmt->execute([
+            $transaction['end_time'],
+            $duration,
+            $totalAmount,
+            $transactionId
+        ]);
 
         $stmt = $pdo->prepare(
             "UPDATE computers
@@ -131,10 +149,12 @@ $transactions = $pdo->query(
         c.customer_name,
         pc.computer_name,
         t.transaction_start,
-        TIMESTAMPDIFF(
-            MINUTE,
-            t.transaction_start,
-            CURRENT_TIMESTAMP
+        CEIL(
+            TIMESTAMPDIFF(
+                SECOND,
+                t.transaction_start,
+                CURRENT_TIMESTAMP
+            ) / 60
         ) AS elapsed_minutes
     FROM transactions t
     JOIN customers c
@@ -160,6 +180,7 @@ $transactions = $pdo->query(
     <h1>Manage Transactions</h1>
 
     <p><?= htmlspecialchars($message) ?></p>
+
 
     <h2>Start Transaction</h2>
 
@@ -209,6 +230,7 @@ $transactions = $pdo->query(
             <th>Computer</th>
             <th>Start Time</th>
             <th>Duration</th>
+            <th>Estimated Amount</th>
             <th>Action</th>
         </tr>
 
@@ -225,6 +247,13 @@ $transactions = $pdo->query(
             <td><?= $transaction['transaction_start'] ?></td>
 
             <td><?= $transaction['elapsed_minutes'] ?> minutes</td>
+
+            <td>
+                PHP <?= number_format(
+                    calculatePrice($transaction['elapsed_minutes']),
+                    2
+                ) ?>
+            </td>
 
             <td>
 
@@ -248,5 +277,12 @@ $transactions = $pdo->query(
 
     </table>
 
+    <br>
+
+   
+
+    <br><br>
+
+    
 </body>
 </html>

@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS customers (
     customer_id INT PRIMARY KEY AUTO_INCREMENT,
     customer_name VARCHAR(50) NOT NULL UNIQUE,
     customer_age VARCHAR(100) NOT NULL,
-    customer_contactnum INT NOT NULL UNIQUE,
+    customer_contactnum VARCHAR(11) NOT NULL,
     customer_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -43,3 +43,9 @@ CREATE TABLE IF NOT EXISTS transactions (
     ON UPDATE CASCADE
     ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+ALTER TABLE transactions
+ADD COLUMN transaction_amount DECIMAL(10,2) DEFAULT NULL,
+ADD COLUMN payment_status ENUM('unpaid', 'paid')
+NOT NULL DEFAULT 'unpaid',
+ADD COLUMN payment_date TIMESTAMP NULL DEFAULT NULL;

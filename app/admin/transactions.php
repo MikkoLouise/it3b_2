@@ -1,6 +1,7 @@
 <?php
 
 require '../../config/config.php';
+require_once '../../includes/pricing.php';
 
 // GET ALL TRANSACTIONS
 $transactions = $pdo->query(
@@ -10,12 +11,20 @@ $transactions = $pdo->query(
         pc.computer_name,
         t.transaction_start,
         t.transaction_end,
-        TIMESTAMPDIFF(
-            MINUTE,
-            t.transaction_start,
-            COALESCE(t.transaction_end, CURRENT_TIMESTAMP)
+        COALESCE(
+            t.transaction_duration,
+            CEIL(
+                TIMESTAMPDIFF(
+                    SECOND,
+                    t.transaction_start,
+                    COALESCE(t.transaction_end, CURRENT_TIMESTAMP)
+                ) / 60
+            )
         ) AS duration_minutes,
-        t.transaction_status
+        t.transaction_status,
+        t.transaction_amount,
+        t.payment_status,
+        t.payment_date
     FROM transactions t
     JOIN customers c
         ON t.customer_id = c.customer_id
@@ -31,7 +40,7 @@ $transactions = $pdo->query(
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>All Transactions</title>
+    <title>All Transactions/History</title>
 </head>
 <body>
 
@@ -49,6 +58,9 @@ $transactions = $pdo->query(
             <th>End Time</th>
             <th>Duration</th>
             <th>Status</th>
+            <th>Amount</th>
+            <th>Payment Status</th>
+            <th>Payment Date</th>
         </tr>
 
         <?php foreach ($transactions as $transaction): ?>
@@ -68,6 +80,48 @@ $transactions = $pdo->query(
             <td><?= $transaction['duration_minutes'] ?> minutes</td>
 
             <td><?= ucfirst($transaction['transaction_status']) ?></td>
+
+            <td>
+
+                <?php if ($transaction['transaction_status'] === 'active'): ?>
+
+                    PHP <?= number_format(
+                        calculatePrice($transaction['duration_minutes']), 2
+                    ) ?> (Estimated)
+
+                <?php elseif ($transaction['transaction_amount'] !== null): ?>
+
+                    PHP <?= number_format(
+                        $transaction['transaction_amount'], 2
+                    ) ?>
+
+                <?php else: ?>
+
+                    Not Recorded
+
+                <?php endif; ?>
+
+            </td>
+
+            <td>
+
+                <?php if ($transaction['transaction_status'] === 'active'): ?>
+
+                    Ongoing
+
+                <?php elseif ($transaction['transaction_amount'] === null): ?>
+
+                    Not Recorded
+
+                <?php else: ?>
+
+                    <?= ucfirst($transaction['payment_status']) ?>
+
+                <?php endif; ?>
+
+            </td>
+
+            <td><?= $transaction['payment_date'] ?? 'N/A' ?></td>
 
         </tr>
 
