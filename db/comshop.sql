@@ -160,3 +160,77 @@ ADD COLUMN payment_date TIMESTAMP NULL DEFAULT NULL;
         ON t.computer_id = pc.computer_id
     WHERE t.transaction_status = 'active'
     ORDER BY t.transaction_start DESC;
+
+-- Manager Dashboard --
+
+    -- Update a transaction
+    UPDATE transactions
+        SET payment_status = 'paid',
+            payment_date = CURRENT_TIMESTAMP
+        WHERE transaction_id = ?
+        AND transaction_status = 'completed'
+        AND payment_status = 'unpaid'
+        AND transaction_amount IS NOT NULL;
+
+    -- Display manager dashboard summary
+    -- Total Customers
+    SELECT COUNT(*) FROM customers;
+    -- Total Computers
+    SELECT COUNT(*) FROM computers;
+    -- Available Computers
+    SELECT COUNT(*) FROM computers
+    WHERE computer_status = 'available';
+    -- Unavailable Computers
+    SELECT COUNT(*) FROM computers
+    WHERE computer_status = 'unavailable';
+    -- Active Transactions
+    SELECT COUNT(*) FROM transactions
+    WHERE transaction_status = 'active';
+    -- Completed Transactions
+    SELECT COUNT(*) FROM transactions
+    WHERE transaction_status = 'completed';
+
+    -- Display payment summary
+    -- Total Revenue
+    SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed';
+    -- Todays's Revenue
+    SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed'
+    AND DATE(payment_date) = CURDATE();
+    -- Unpaid Amount
+    SELECT COALESCE(SUM(transaction_amount), 0)
+    FROM transactions
+    WHERE payment_status = 'unpaid'
+    AND transaction_status = 'completed';
+    -- Total Paid Transactions
+    SELECT COUNT(*) FROM transactions
+    WHERE payment_status = 'paid'
+    AND transaction_status = 'completed';
+    -- Unpaid Transactions
+    SELECT COUNT(*) FROM transactions
+    WHERE payment_status = 'unpaid'
+    AND transaction_status = 'completed'
+    AND transaction_amount IS NOT NULL;
+
+    -- Get Customer Payments
+    SELECT
+        t.transaction_id,
+        c.customer_name,
+        pc.computer_name,
+        t.transaction_duration,
+        t.transaction_amount,
+        t.payment_status,
+        t.payment_date
+    FROM transactions t
+    JOIN customers c
+        ON t.customer_id = c.customer_id
+    JOIN computers pc
+        ON t.computer_id = pc.computer_id
+    WHERE t.transaction_status = 'completed'
+    AND t.transaction_amount IS NOT NULL
+    ORDER BY t.transaction_id DESC;
