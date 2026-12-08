@@ -274,3 +274,32 @@ WHERE computer_id = ?;
 -- 1.6 Delete Computer
 DELETE FROM computers
 WHERE computer_id = ?;
+
+-- 
+-- 2. ADMIN - CUSTOMER 
+-- 
+
+-- 2.1 Add Customer
+INSERT INTO customers
+    (customer_name, customer_age, customer_contactnum)
+VALUES
+    (?, ?, ?);
+
+
+-- 2.2 Display All Customers
+SELECT *
+FROM customers
+ORDER BY customer_id DESC;
+
+
+-- 2.3 Update Customer
+UPDATE customers
+SET customer_name = ?,
+    customer_age = ?,
+    customer_contactnum = ?
+WHERE customer_id = ?;
+
+
+-- 2.4 Delete Customer
+DELETE FROM customers
+WHERE customer_id = ?;
