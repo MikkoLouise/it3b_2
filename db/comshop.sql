@@ -390,3 +390,25 @@ WHERE transaction_id = ?
 AND transaction_status = 'completed'
 AND payment_status = 'unpaid'
 AND transaction_amount IS NOT NULL;
+
+--
+-- 5. ADMIN - CUSTOMER PAYMENT RECORDS
+--
+
+-- 5.1 Display Customer Payment Records
+SELECT
+    t.transaction_id,
+    c.customer_name,
+    pc.computer_name,
+    t.transaction_duration,
+    t.transaction_amount,
+    t.payment_status,
+    t.payment_date
+FROM transactions t
+JOIN customers c
+    ON t.customer_id = c.customer_id
+JOIN computers pc
+    ON t.computer_id = pc.computer_id
+WHERE t.transaction_status = 'completed'
+AND t.transaction_amount IS NOT NULL
+ORDER BY t.transaction_id DESC;
