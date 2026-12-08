@@ -303,3 +303,40 @@ WHERE customer_id = ?;
 -- 2.4 Delete Customer
 DELETE FROM customers
 WHERE customer_id = ?;
+
+-- 
+-- 3. ADMIN - DASHBOARD 
+-- 
+
+-- 3.1 Total Customers
+SELECT COUNT(*)
+FROM customers;
+
+
+-- 3.2 Total Computers
+SELECT COUNT(*)
+FROM computers;
+
+
+-- 3.3 Available Computers
+SELECT COUNT(*)
+FROM computers
+WHERE computer_status = 'available';
+
+
+-- 3.4 Unavailable Computers
+SELECT COUNT(*)
+FROM computers
+WHERE computer_status = 'unavailable';
+
+
+-- 3.5 Active Transactions
+SELECT COUNT(*)
+FROM transactions
+WHERE transaction_status = 'active';
+
+
+-- 3.6 Completed Transactions
+SELECT COUNT(*)
+FROM transactions
+WHERE transaction_status = 'completed';
