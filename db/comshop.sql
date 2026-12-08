@@ -340,3 +340,53 @@ WHERE transaction_status = 'active';
 SELECT COUNT(*)
 FROM transactions
 WHERE transaction_status = 'completed';
+
+-- 
+-- 4. ADMIN - PAYMENT 
+-- 
+
+-- 4.1 Total Revenue
+SELECT COALESCE(SUM(transaction_amount), 0)
+FROM transactions
+WHERE payment_status = 'paid'
+AND transaction_status = 'completed';
+
+
+-- 4.2 Today's Revenue
+SELECT COALESCE(SUM(transaction_amount), 0)
+FROM transactions
+WHERE payment_status = 'paid'
+AND transaction_status = 'completed'
+AND DATE(payment_date) = CURDATE();
+
+
+-- 4.3 Total Unpaid Amount
+SELECT COALESCE(SUM(transaction_amount), 0)
+FROM transactions
+WHERE payment_status = 'unpaid'
+AND transaction_status = 'completed';
+
+
+-- 4.4 Total Paid Transactions
+SELECT COUNT(*)
+FROM transactions
+WHERE payment_status = 'paid'
+AND transaction_status = 'completed';
+
+
+-- 4.5 Total Unpaid Transactions
+SELECT COUNT(*)
+FROM transactions
+WHERE payment_status = 'unpaid'
+AND transaction_status = 'completed'
+AND transaction_amount IS NOT NULL;
+
+
+-- 4.6 Mark Transaction as Paid
+UPDATE transactions
+SET payment_status = 'paid',
+    payment_date = CURRENT_TIMESTAMP
+WHERE transaction_id = ?
+AND transaction_status = 'completed'
+AND payment_status = 'unpaid'
+AND transaction_amount IS NOT NULL;
