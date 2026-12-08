@@ -234,3 +234,43 @@ ADD COLUMN payment_date TIMESTAMP NULL DEFAULT NULL;
     WHERE t.transaction_status = 'completed'
     AND t.transaction_amount IS NOT NULL
     ORDER BY t.transaction_id DESC;
+
+-- 
+-- 1. ADMIN - COMPUTER MANAGEMENT
+-- 
+
+-- 1.1 Add Computer
+INSERT INTO computers (computer_name)
+VALUES (?);
+
+
+-- 1.2 Display All Computers
+SELECT *
+FROM computers
+ORDER BY computer_id ASC;
+
+
+-- 1.3 Get Computer by ID (Lock Record)
+SELECT computer_id
+FROM computers
+WHERE computer_id = ?
+FOR UPDATE;
+
+
+-- 1.4 Check Active Transactions of a Computer
+SELECT COUNT(*)
+FROM transactions
+WHERE computer_id = ?
+AND transaction_status = 'active';
+
+
+-- 1.5 Update Computer
+UPDATE computers
+SET computer_name = ?,
+    computer_status = ?
+WHERE computer_id = ?;
+
+
+-- 1.6 Delete Computer
+DELETE FROM computers
+WHERE computer_id = ?;
